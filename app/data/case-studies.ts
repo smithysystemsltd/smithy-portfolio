@@ -72,6 +72,9 @@ export const caseStudies: CaseStudy[] = [
     status: "published",
     coverImage: {
       ...missingCoverImage,
+      src: "/images/project-images/Kijani Market Kenyan Lifestyle Showcase.png",
+      width: 1672,
+      height: 940,
       alt: "iPhone displaying Kijani Market mobile app on a wooden table",
     },
     tags: ["Headless Commerce Architecture", "Frontend Development", "UX/UI Design"],
@@ -98,6 +101,9 @@ export const caseStudies: CaseStudy[] = [
     status: "published",
     coverImage: {
       ...missingCoverImage,
+      src: "/images/project-images/Afya Connect Healthcare App Showcase.png",
+      width: 1672,
+      height: 941,
       alt: "iPad and smartphone displaying Afya Connect patient portal on a clinic desk",
     },
     tags: ["Mobile App Development", "Backend Architecture", "UX/UI Design"],
@@ -124,6 +130,9 @@ export const caseStudies: CaseStudy[] = [
     status: "published",
     coverImage: {
       ...missingCoverImage,
+      src: "/images/project-images/Mara Logistics Dashboard Mockup.png",
+      width: 1672,
+      height: 941,
       alt: "Dark-mode logistics dashboard on a curved monitor in a dispatch room",
     },
     tags: ["System Architecture", "Frontend Development", "UX/UI Design"],
@@ -150,6 +159,9 @@ export const caseStudies: CaseStudy[] = [
     status: "published",
     coverImage: {
       ...missingCoverImage,
+      src: "/images/project-images/Tangaza Learning App Hero Mockup.png",
+      width: 1672,
+      height: 941,
       alt: "Student desk with laptop and phone showing Tangaza Learning daily streak UI",
     },
     tags: ["Progressive Web App (PWA)", "UX/UI Design", "Frontend Development"],
@@ -176,6 +188,9 @@ export const caseStudies: CaseStudy[] = [
     status: "published",
     coverImage: {
       ...missingCoverImage,
+      src: "/images/project-images/Safi Living Wellness Website Mockup.png",
+      width: 1672,
+      height: 941,
       alt: "Sleek tablet displaying wellness website surrounded by a matcha bowl and incense",
     },
     tags: ["Headless CMS Integration", "Frontend Development", "UX/UI Design"],
@@ -202,6 +217,9 @@ export const caseStudies: CaseStudy[] = [
     status: "published",
     coverImage: {
       ...missingCoverImage,
+      src: "/images/project-images/Savanna Ops Agricultural Dashboard.png",
+      width: 1672,
+      height: 941,
       alt: "Rugged tablet in an agricultural field showing a data-rich AgriTech dashboard",
     },
     tags: ["Backend Engineering", "Dashboard Development", "UX/UI Design"],
