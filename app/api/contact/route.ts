@@ -129,7 +129,9 @@ export async function POST(request: Request) {
   )
   const messageValid = message.length >= (audience ? 1 : 20) && message.length <= 10_000
   const validProgramNames = academyPrograms.map((academyProgram) => academyProgram.name)
-  const validProgramSlugs = academyPrograms.map((academyProgram) => academyProgram.slug)
+  const validProgramSlugs: readonly string[] = academyPrograms.map(
+    (academyProgram) => academyProgram.slug,
+  )
   const validInstitutionRequest =
     audience !== "institution" ||
     (
