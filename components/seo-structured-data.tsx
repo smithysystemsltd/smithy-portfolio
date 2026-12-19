@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site"
 import type { CaseStudy } from "@/app/data/case-studies"
+import type { AcademyProgram } from "@/app/data/academy"
 
 type BreadcrumbItem = {
   name: string
@@ -79,4 +80,72 @@ export function PortfolioStructuredData({
   }
 
   return <JsonLd data={collection} />
+}
+
+export function AcademyStructuredData({
+  programs,
+  faq,
+}: {
+  programs: AcademyProgram[]
+  faq: { question: string; answer: string }[]
+}) {
+  const hub = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "@id": `${siteConfig.siteUrl}/academy/#organization`,
+    name: "Smithy Systems Academy",
+    url: `${siteConfig.siteUrl}/academy/`,
+    parentOrganization: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: `${siteConfig.siteUrl}/`,
+    },
+  }
+  const faqPage = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  }
+
+  return (
+    <>
+      <JsonLd data={hub} />
+      {faq.length > 0 && <JsonLd data={faqPage} />}
+      {programs.map((program) => (
+        <JsonLd
+          key={program.slug}
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: program.name,
+            description: program.outcome,
+            provider: {
+              "@type": "Organization",
+              name: "Smithy Systems",
+              url: `${siteConfig.siteUrl}/`,
+            },
+            hasCourseInstance: {
+              "@type": "CourseInstance",
+              courseMode: "online",
+              courseWorkload: "PT30H",
+              duration: "P4W",
+              offers: {
+                "@type": "Offer",
+                price: "35000",
+                priceCurrency: "KES",
+                availability: "https://schema.org/InStock",
+              },
+              ...(program.nextStart
+                ? { startDate: program.nextStart }
+                : {}),
+            },
+          }}
+        />
+      ))}
+    </>
+  )
 }

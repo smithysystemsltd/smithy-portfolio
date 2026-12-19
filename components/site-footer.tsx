@@ -16,6 +16,7 @@ export function SiteFooter() {
             <Link href="/about">About</Link>
             <Link href="/services">Services</Link>
             <Link href="/portfolio">Portfolio</Link>
+            <Link href="/academy/">Academy</Link>
           </div>
           <div>
             <p className="footer-label">Connect</p>

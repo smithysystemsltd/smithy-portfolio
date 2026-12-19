@@ -3,6 +3,7 @@ import {
   projectTypeOptions,
   timelineOptions,
 } from "@/app/data/contact"
+import { academyConfig, academyPrograms } from "@/app/data/academy"
 import { siteConfig } from "@/config/site"
 
 const rateLimitWindowMs = 10 * 60 * 1000
@@ -23,6 +24,12 @@ function isValidEmail(email: string): boolean {
 
 function isAllowedOption(value: string, options: readonly string[]): boolean {
   return value === "" || options.includes(value)
+}
+
+function readStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.map(readString).filter((item) => item.length > 0)
+    : []
 }
 
 function getRateLimitKey(request: Request): string {
@@ -93,18 +100,66 @@ export async function POST(request: Request) {
   const projectType = readString(parsed.projectType)
   const timeline = readString(parsed.timeline)
   const message = readString(parsed.message)
+  const audience = readString(parsed.audience)
+  const program = readString(parsed.program)
+  const phone = readString(parsed.phone)
+  const county = readString(parsed.county)
+  const organizationType = readString(parsed.organizationType)
+  const participantCount = readString(parsed.participantCount)
+  const preferredDelivery = readString(parsed.preferredDelivery)
+  const preferredStart = readString(parsed.preferredStart)
+  const location = readString(parsed.location)
+  const cohort = readString(parsed.cohort)
+  const status = readString(parsed.status)
+  const experience = readString(parsed.experience)
+  const laptopAccess = readString(parsed.laptopAccess)
+  const heardAbout = readString(parsed.heardAbout)
+  const role = readString(parsed.role)
+  const programs = readStringArray(parsed.programs)
 
-  if (
+  const validAudience = audience === "" || audience === "individual" || audience === "institution"
+  const baseValid = (
     !name ||
     !isValidEmail(email) ||
-    !message ||
-    message.length < 20 ||
     name.length > 120 ||
     company.length > 160 ||
-    message.length > 10_000 ||
     !isAllowedOption(projectType, projectTypeOptions.map(({ value }) => value)) ||
-    !isAllowedOption(timeline, [...timelineOptions])
-  ) {
+    !isAllowedOption(timeline, [...timelineOptions]) ||
+    !validAudience
+  )
+  const messageValid = message.length >= (audience ? 1 : 20) && message.length <= 10_000
+  const validProgramNames = academyPrograms.map((academyProgram) => academyProgram.name)
+  const validProgramSlugs = academyPrograms.map((academyProgram) => academyProgram.slug)
+  const validInstitutionRequest =
+    audience !== "institution" ||
+    (
+      Boolean(company) &&
+      company.length <= 160 &&
+      Boolean(organizationType) &&
+      [...academyConfig.institutionOptions, "Other"].includes(organizationType) &&
+      phone.length <= 40 &&
+      role.length <= 120 &&
+      programs.every((item) => validProgramNames.includes(item)) &&
+      participantCount.length <= 10 &&
+      (!participantCount || (/^\d+$/.test(participantCount) && Number(participantCount) > 0)) &&
+      ["online", "on-site", "hybrid"].includes(preferredDelivery) &&
+      preferredStart.length <= 200 &&
+      location.length <= 200
+    )
+  const validIndividualApplication =
+    audience !== "individual" ||
+    (
+      validProgramSlugs.includes(program) &&
+      phone.length <= 40 &&
+      county.length <= 200 &&
+      cohort.length <= 200 &&
+      status.length <= 80 &&
+      experience.length <= 80 &&
+      ["", "yes", "no"].includes(laptopAccess) &&
+      heardAbout.length <= 200
+    )
+
+  if (baseValid || !messageValid || !validInstitutionRequest || !validIndividualApplication) {
     return NextResponse.json(
       { error: "Please check your details and try again." },
       { status: 400 },
@@ -131,23 +186,59 @@ export async function POST(request: Request) {
     )
   }
 
-  const notificationText = [
-    "New website enquiry",
-    "",
-    `Name: ${name}`,
-    `Email: ${email}`,
-    `Company: ${company || "Not provided"}`,
-    `Project type: ${projectType || "Not provided"}`,
-    `Timeline: ${timeline || "Not provided"}`,
-    "",
-    "What they are working on:",
-    message,
-  ].join("\n")
+  const notificationText = audience
+    ? [
+        audience === "institution"
+          ? "New Smithy Systems Academy institution quote request"
+          : "New Smithy Systems Academy individual application",
+        "",
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Phone: ${phone || "Not provided"}`,
+        `Audience: ${audience}`,
+        ...(audience === "individual"
+          ? [
+              `Program: ${program || "Not provided"}`,
+              `County/town: ${county || "Not provided"}`,
+              `Preferred cohort: ${cohort || "Not provided"}`,
+              `Current status: ${status || "Not provided"}`,
+              `Experience level: ${experience || "Not provided"}`,
+              `Laptop access: ${laptopAccess || "Not provided"}`,
+              `How heard about us: ${heardAbout || "Not provided"}`,
+            ]
+          : [
+              `Organization: ${company || "Not provided"}`,
+              `Organization type: ${organizationType || "Not provided"}`,
+              `Role: ${role || "Not provided"}`,
+              `Programs: ${programs.join(", ") || "Not provided"}`,
+              `Participants: ${participantCount || "Not provided"}`,
+              `Preferred delivery: ${preferredDelivery || "Not provided"}`,
+              `Preferred start: ${preferredStart || "Not provided"}`,
+              `Location: ${location || "Not provided"}`,
+            ]),
+        "",
+        "Message:",
+        message || "Not provided",
+      ].join("\n")
+    : [
+        "New website enquiry",
+        "",
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Company: ${company || "Not provided"}`,
+        `Project type: ${projectType || "Not provided"}`,
+        `Timeline: ${timeline || "Not provided"}`,
+        "",
+        "What they are working on:",
+        message,
+      ].join("\n")
 
   const notification = {
     to: [to],
     reply_to: email,
-    subject: `New website enquiry from ${name}`,
+    subject: audience
+      ? `Academy ${audience === "institution" ? "quote request" : "application"} from ${name}`
+      : `New website enquiry from ${name}`,
     text: notificationText,
   }
 

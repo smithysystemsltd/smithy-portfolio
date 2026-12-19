@@ -5,12 +5,13 @@ type PageSeo = {
   title: string
   description: string
   path?: string
+  imagePath?: string
 }
 
 export function createPageMetadata(page: PageSeo): Metadata {
   const canonical = page.path ? `${siteConfig.siteUrl}${page.path}` : undefined
   const image = {
-    url: `${siteConfig.siteUrl}/opengraph-image`,
+    url: `${siteConfig.siteUrl}${page.imagePath || "/opengraph-image"}`,
     width: 1200,
     height: 630,
     alt: "Smithy Systems — Websites, apps and business systems for global businesses",
