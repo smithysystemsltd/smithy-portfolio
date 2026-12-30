@@ -1,13 +1,14 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { academyPrograms } from "@/app/data/academy"
+import { academyPrograms, formatAcademyCohortDate, getNextAcademyCohort } from "@/app/data/academy"
 import { trackEvent } from "@/app/lib/analytics"
 import { siteConfig } from "@/config/site"
 
 type ApplyFormProps = { initialProgram?: string }
 
 export function ApplyForm({ initialProgram }: ApplyFormProps) {
+  const nextCohort = formatAcademyCohortDate(getNextAcademyCohort())
   const [step, setStep] = useState(1)
   const [selectedProgram, setSelectedProgram] = useState(initialProgram || "")
   const [details, setDetails] = useState({ name: "", email: "", phone: "", county: "" })
@@ -126,11 +127,8 @@ export function ApplyForm({ initialProgram }: ApplyFormProps) {
             </select>
           </label>
           <label>Preferred cohort
-            <select name="cohort" defaultValue="dates coming soon">
-              <option value="dates coming soon">Next cohort: dates coming soon</option>
-              {academyPrograms.find((program) => program.slug === selectedProgram)?.nextStart && (
-                <option>{academyPrograms.find((program) => program.slug === selectedProgram)?.nextStart}</option>
-              )}
+            <select name="cohort" defaultValue={nextCohort}>
+              <option value={nextCohort}>Next cohort: {nextCohort}</option>
             </select>
           </label>
           <div className="academy-form-row">

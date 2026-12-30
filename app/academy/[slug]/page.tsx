@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { notFound } from "next/navigation"
-import { academyPrograms, academyConfig, getAcademyProgram } from "@/app/data/academy"
+import { academyPrograms, academyConfig, formatAcademyCohortDate, getAcademyProgram, getNextAcademyCohort } from "@/app/data/academy"
 import { BreadcrumbStructuredData } from "@/components/seo-structured-data"
 import { createPageMetadata } from "@/config/metadata"
 import { siteConfig } from "@/config/site"
@@ -31,8 +31,9 @@ export default async function AcademyProgramPage({ params }: ProgramPageProps) {
   if (!program) notFound()
 
   const others = academyPrograms.filter((item) => item.slug !== program.slug)
-  const nextStart = program.nextStart || `Next cohort: ${academyConfig.cohortStartPlaceholder}`
-  const ctaLabel = program.nextStart ? "Apply" : "Join the waitlist"
+  const nextCohort = getNextAcademyCohort()
+  const nextStart = `Next cohort: ${formatAcademyCohortDate(nextCohort)}`
+  const ctaLabel = "Apply"
   const syllabusLink = academyConfig.syllabusLinks[program.slug]
   const faq = [
     ...academyConfig.faq,
@@ -63,8 +64,8 @@ export default async function AcademyProgramPage({ params }: ProgramPageProps) {
               courseMode: "online",
               courseWorkload: "PT30H",
               duration: "P4W",
-              ...(program.nextStart ? { startDate: program.nextStart } : {}),
-              offers: { "@type": "Offer", price: "35000", priceCurrency: "KES" },
+              startDate: nextCohort.toISOString().slice(0, 10),
+              offers: { "@type": "Offer", price: academyConfig.price.toString(), priceCurrency: "KES" },
             },
           }).replace(/</g, "\\u003c"),
         }}

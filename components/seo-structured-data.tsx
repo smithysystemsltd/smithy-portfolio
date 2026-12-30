@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site"
 import type { CaseStudy } from "@/app/data/case-studies"
-import type { AcademyProgram } from "@/app/data/academy"
+import { academyConfig, getNextAcademyCohort, type AcademyProgram } from "@/app/data/academy"
 
 type BreadcrumbItem = {
   name: string
@@ -135,13 +135,11 @@ export function AcademyStructuredData({
               duration: "P4W",
               offers: {
                 "@type": "Offer",
-                price: "35000",
+                price: academyConfig.price.toString(),
                 priceCurrency: "KES",
                 availability: "https://schema.org/InStock",
               },
-              ...(program.nextStart
-                ? { startDate: program.nextStart }
-                : {}),
+                startDate: getNextAcademyCohort().toISOString().slice(0, 10),
             },
           }}
         />

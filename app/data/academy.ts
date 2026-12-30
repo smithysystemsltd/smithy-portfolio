@@ -34,8 +34,8 @@ export type AcademyFaq = {
 export const academyConfig = {
   brand: "Smithy Systems Academy",
   eyebrow: "Smithy Systems Academy / Nairobi",
-  price: 35000,
-  priceLabel: "KES 35,000",
+  price: 20000,
+  priceLabel: "KES 20,000",
   duration: "4 weeks",
   liveHours: "About 30 live hours",
   guidedPractice: "Roughly 4 to 5 hours per week",
@@ -44,30 +44,30 @@ export const academyConfig = {
   deliveryDefault: "Live online classes",
   weekendCohortDefault: false,
   inPersonNairobiDefault: false,
-  laptopRequirements: "Laptop specifications coming soon",
+  laptopRequirements: "Minimum: Core i5 processor, 4 GB RAM",
   stableInternet: "Stable internet",
   basicComputerLiteracy: "Basic computer literacy",
-  communityChannel: null as string | null,
-  communityChannelLabel: "Class community channel",
+  communityChannel: "https://chat.whatsapp.com/FieFwm6KAjgBLLKflYofQo",
+  communityChannelLabel: "Join the class WhatsApp community",
   certificatesEnabled: true,
   certificateWording:
     "Smithy Systems certificate of completion",
   capstoneEnabled: true,
   toolkitEnabled: true,
   toolkitLabel: "Toolkit of templates and notes",
-  communityEnabled: false,
+  communityEnabled: true,
   installmentsEnabled: false,
   feePolicy:
-    "Fees and policy text coming soon. Final payment and policy details must be confirmed before enrolment.",
-  institutionPriceLabel: "KES 35,000 per participant per program",
+    "Refunds are not possible once a program starts.",
+  institutionPriceLabel: "KES 20,000 per participant per program",
   mpesaDetails: "M-Pesa payment details coming soon",
   bankDetails: "Bank transfer details coming soon",
-  cohortStartPlaceholder: "dates coming soon",
-  instructorBios: null as string | null,
-  instructorPhotos: null as string | null,
-  syllabusLinks: {} as Record<string, string>,
-  projectSamples: {} as Record<string, string>,
-  testimonials: [] as string[],
+  cohortStartRule: "The next cohort starts on the first Monday of every month.",
+  syllabusLinks: {
+    "data-analytics": "https://drive.google.com/file/d/1PEut8ZcYRJMYevPRWndniTZn72dobEqj/view?usp=sharing",
+    "web-development": "https://drive.google.com/file/d/1PEut8ZcYRJMYevPRWndniTZn72dobEqj/view?usp=sharing",
+    "ai-automation": "https://drive.google.com/file/d/1PEut8ZcYRJMYevPRWndniTZn72dobEqj/view?usp=sharing",
+  } as Record<string, string>,
   passCriteria: "Complete the capstone, submit the required work and take part in the capstone walkthrough.",
   trainTheTrainerDefault: false,
   institutionOptions: [
@@ -103,7 +103,7 @@ export const academyConfig = {
     {
       question: "What laptop do I need?",
       answer:
-        "Laptop specifications are coming soon. Looker Studio is used as the default for Data Analytics; Power BI Desktop is optional and requires Windows.",
+        "Minimum requirement: a Core i5 laptop with 4 GB RAM. Looker Studio is used as the default for Data Analytics; Power BI Desktop is optional and requires Windows.",
     },
     {
       question: "How are classes delivered?",
@@ -112,11 +112,11 @@ export const academyConfig = {
     },
     {
       question: "Are sessions recorded?",
-      answer: "The recording policy will be confirmed before enrolment.",
+      answer: "All live classes are recorded for participant reference.",
     },
     {
       question: "What if I miss a class?",
-      answer: "Missed-class guidance will be confirmed before the cohort begins.",
+      answer: "Review the class recording and use the guided practice materials to catch up.",
     },
     {
       question: "How much time should I plan per week?",
@@ -126,7 +126,7 @@ export const academyConfig = {
     {
       question: "How do I pay and what is the policy?",
       answer:
-        "Individuals can pay via M-Pesa or bank transfer. Institutions can use an invoice or LPO. Fees and policy text is being finalised.",
+        "Individuals can pay via M-Pesa or bank transfer. Institutions can use an invoice or LPO. Refunds are not possible once a program starts.",
     },
     {
       question: "Will I get a certificate?",
@@ -329,6 +329,30 @@ export const academyPrograms: AcademyProgram[] = [
     sessionTime: "Sessions: 3 times per week",
   },
 ]
+
+export function getNextAcademyCohort(now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1)
+  const firstMondayOffset = (8 - firstDay.getDay()) % 7
+  const firstMonday = new Date(now.getFullYear(), now.getMonth(), 1 + firstMondayOffset)
+
+  if (today > firstMonday) {
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+    const nextMondayOffset = (8 - nextMonth.getDay()) % 7
+    return new Date(nextMonth.getFullYear(), nextMonth.getMonth(), 1 + nextMondayOffset)
+  }
+
+  return firstMonday
+}
+
+export function formatAcademyCohortDate(date: Date) {
+  return new Intl.DateTimeFormat("en-KE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date)
+}
 
 export function getAcademyProgram(slug: string): AcademyProgram | undefined {
   return academyPrograms.find((program) => program.slug === slug)

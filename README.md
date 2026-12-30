@@ -46,10 +46,9 @@ All Academy routes and program content are sourced from `app/data/academy.ts`.
 
 - Edit brand-wide settings, prices, delivery details, placeholders and FAQs in `academyConfig`.
 - Edit Data Analytics, Web Development and AI Automation in `academyPrograms`.
-- Set `nextStart` to an ISO date string for a scheduled cohort. Leave it `null` to show "dates coming soon" and offer the waitlist.
+- Cohort dates are calculated for the first Monday of the current or next month.
 - Set `cohortSizeCap` to a number only when a verified limit is available. Leave it `null` to hide the field.
 - Set `weekendCohortDefault` and `inPersonNairobiDefault` only after the corresponding cohort option is ready.
-- Set `communityChannel` only after a real WhatsApp or Slack link is available. Set `communityEnabled` accordingly.
-- Set `syllabusLinks`, `projectSamples`, `mpesaDetails`, `bankDetails`, `feePolicy`, laptop requirements and certificate wording from verified operational information.
-- Leave `instructorBios`, `instructorPhotos`, and `testimonials` unset or empty until approved data is available. These fields are not rendered as invented content.
+- Set `communityChannel` to the active WhatsApp or Slack link and set `communityEnabled` accordingly.
+- Set `syllabusLinks`, `mpesaDetails`, `bankDetails`, `feePolicy`, laptop requirements and certificate wording from verified operational information.
 - The institution quote form and individual application both submit through `/api/contact`. Academy submissions include `audience`, and individual submissions include `program`.

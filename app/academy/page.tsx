@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight, BarChart3, Bot, Code2 } from "lucide-react"
-import { academyConfig, academyPrograms } from "@/app/data/academy"
+import { academyConfig, academyPrograms, formatAcademyCohortDate, getNextAcademyCohort } from "@/app/data/academy"
 import { BreadcrumbStructuredData, AcademyStructuredData } from "@/components/seo-structured-data"
 import { createPageMetadata } from "@/config/metadata"
 import { siteConfig } from "@/config/site"
@@ -16,7 +16,7 @@ export const metadata: Metadata = createPageMetadata({
 const icons = [BarChart3, Code2, Bot]
 
 export default function AcademyHubPage() {
-  const scheduled = academyPrograms.filter((program) => program.nextStart)
+  const nextCohort = formatAcademyCohortDate(getNextAcademyCohort())
 
   return (
     <>
@@ -38,17 +38,17 @@ export default function AcademyHubPage() {
                 Train your institution <ArrowUpRight size={17} />
               </Link>
             </div>
-            <p className="academy-hero-note">KES 35,000 per program. 4 weeks. Live online classes.</p>
+            <p className="academy-hero-note">{academyConfig.priceLabel} per program. 4 weeks. Live online classes.</p>
           </div>
         </section>
 
-        {scheduled.length > 0 && (
+        {nextCohort && (
           <section className="who-we-help" aria-label="Next cohorts">
             <div className="shell who-we-help-inner">
               <p className="eyebrow">Next cohorts</p>
               <ul className="industry-list">
-                {scheduled.map((program) => (
-                  <li key={program.slug}>{program.name}: {program.nextStart}</li>
+                {academyPrograms.map((program) => (
+                  <li key={program.slug}>{program.name}: {nextCohort}</li>
                 ))}
               </ul>
             </div>
@@ -167,7 +167,13 @@ export default function AcademyHubPage() {
               {academyConfig.certificatesEnabled && <li>{academyConfig.certificateWording}</li>}
               {academyConfig.capstoneEnabled && <li>Portfolio-ready capstone</li>}
               {academyConfig.toolkitEnabled && <li>{academyConfig.toolkitLabel}</li>}
-              {academyConfig.communityEnabled && academyConfig.communityChannel && <li>{academyConfig.communityChannelLabel}</li>}
+              {academyConfig.communityEnabled && academyConfig.communityChannel && (
+                <li>
+                  <a href={academyConfig.communityChannel} target="_blank" rel="noopener noreferrer">
+                    {academyConfig.communityChannelLabel}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </section>
