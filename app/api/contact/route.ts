@@ -64,7 +64,7 @@ async function sendEmail(
   apiKey: string,
   from: string,
   message: Record<string, unknown>,
-): Promise<{ ok: boolean; status: number }> {
+): Promise<{ ok: boolean; status: number; providerId?: string; providerError?: string }> {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -75,7 +75,23 @@ async function sendEmail(
     signal: AbortSignal.timeout(10_000),
   })
 
-  return { ok: response.ok, status: response.status }
+  const body = await response.text()
+  let providerId: string | undefined
+  let providerError: string | undefined
+
+  if (body) {
+    try {
+      const parsed: unknown = JSON.parse(body)
+      if (isRecord(parsed)) {
+        providerId = readString(parsed.id) || undefined
+        providerError = readString(parsed.message) || undefined
+      }
+    } catch {
+      providerError = body.slice(0, 500)
+    }
+  }
+
+  return { ok: response.ok, status: response.status, providerId, providerError }
 }
 
 export async function POST(request: Request) {
@@ -247,12 +263,19 @@ export async function POST(request: Request) {
   try {
     const result = await sendEmail(apiKey, from, notification)
     if (!result.ok) {
-      console.error("Contact email delivery failed", `HTTP ${result.status}`)
+      console.error("Contact email delivery failed", {
+        status: result.status,
+        providerError: result.providerError,
+      })
       return NextResponse.json(
         { error: "We could not send your message. Please try again later." },
         { status: 502 },
       )
     }
+    console.info("Contact email delivered", {
+      status: result.status,
+      providerId: result.providerId,
+    })
   } catch (error) {
     console.error(
       "Contact email delivery failed",
